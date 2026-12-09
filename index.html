@@ -76,15 +76,62 @@ h1 { font-size: 52px; font-weight: 400; line-height: 1.15; margin-bottom: 16px; 
 .download-item .size { color: var(--muted); font-size: 13px; }
 
 
+
+/* 登录页样式 */
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.login-box {
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+.login-box .logo { margin-bottom: 24px; }
+.login-box h2 { font-weight: 400; margin-bottom: 8px; font-size: 24px; }
+.login-box p { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+.login-box .error {
+  color: #f87171;
+  font-size: 13px;
+  margin-bottom: 12px;
+  min-height: 20px;
+}
+.logout-btn {
+  background: transparent !important;
+  color: var(--muted) !important;
+  border: 1px solid var(--line) !important;
+  width: auto !important;
+  padding: 6px 14px !important;
+  font-size: 13px !important;
+  margin: 0 !important;
+}
+
 </style>
 </head>
 <body>
 
+
 <!-- 登录页 -->
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-box">
+    <div class="logo">HUDAS</div>
+    <h2>会员入口</h2>
+    <p>请输入邀请码进入</p>
+    <div id="loginError" class="error"></div>
+    <input type="password" id="inviteCode" placeholder="邀请码" autocomplete="off" onkeydown="if(event.key==='Enter') login()">
+    <button onclick="login()">进入</button>
+  </div>
 </div>
 
 <!-- 主站（登录后显示） -->
-<div id="mainSite">
+
+<div id="mainSite" class="hidden">
   <nav>
     <div class="nav-links">
       <a onclick="showPage('home')">探索</a>
@@ -92,6 +139,7 @@ h1 { font-size: 52px; font-weight: 400; line-height: 1.15; margin-bottom: 16px; 
       <a onclick="showPage('downloads')">玩法下载</a>
     </div>
     <div class="logo">广州教室</div>
+    <button class="logout-btn" onclick="logout()">退出</button>
   </nav>
 
   <div id="home">
@@ -265,5 +313,51 @@ function showPage(id) {
   document.getElementById(id).classList.remove('hidden');
 }
 </script>
+
+<script>
+// 邀请码列表（可自行修改/增加）
+const INVITE_CODES = [
+  "HUDAS-2026",
+  "MEMBER-001",
+  "MEMBER-002",
+  "MEMBER-003",
+  "VIP-ACCESS",
+  "HUDAS-VIP"
+];
+
+const STORAGE_KEY = "hudas_auth";
+
+function isLoggedIn() {
+  return localStorage.getItem(STORAGE_KEY) === "ok";
+}
+
+function login() {
+  const code = document.getElementById("inviteCode").value.trim();
+  const errorEl = document.getElementById("loginError");
+  if (INVITE_CODES.includes(code)) {
+    localStorage.setItem(STORAGE_KEY, "ok");
+    document.getElementById("loginOverlay").classList.add("hidden");
+    document.getElementById("mainSite").classList.remove("hidden");
+    errorEl.textContent = "";
+  } else {
+    errorEl.textContent = "邀请码无效，请检查后重试";
+    document.getElementById("inviteCode").value = "";
+  }
+}
+
+function logout() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+// 页面加载时检查登录状态
+(function() {
+  if (isLoggedIn()) {
+    document.getElementById("loginOverlay").classList.add("hidden");
+    document.getElementById("mainSite").classList.remove("hidden");
+  }
+})();
+</script>
+
 </body>
 </html>
